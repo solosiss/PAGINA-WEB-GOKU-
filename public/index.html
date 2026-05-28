@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gokú</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+                  url('assets/images/GENKIDAMA GOKU.jpg') center/cover no-repeat fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+      padding: 40px 20px;
+    }
+
+    /* ── Texto principal ── */
+    .titulo {
+      color: #ffffff;
+      font-size: clamp(2rem, 6vw, 4rem);
+      text-align: center;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    }
+
+    .subtitulo {
+      max-width: 600px;
+      color: #ffffff;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      text-align: center;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+      line-height: 1.6;
+    }
+
+    /* ── Reproductor ── */
+    .audio-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .audio-label {
+      color: #ccc;
+      font-size: 1rem;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    }
+
+    .play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: #e63946;
+      color: #fff;
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .play-btn:hover { background: #c1121f; }
+
+    audio { display: none; }
+
+    /* ── Tarjeta plana ── */
+    .card-flat {
+      width: 340px;
+      background: #16213e;
+      border: 2px solid #e63946;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-flat label {
+      color: #aaa;
+      font-size: 0.78rem;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .card-flat input {
+      width: 100%;
+      background: #0f3460;
+      border: none;
+      border-bottom: 2px solid #e63946;
+      color: #fff;
+      font-size: 1rem;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+      padding: 6px 4px;
+      outline: none;
+    }
+
+    .card-flat input::placeholder { color: #555; }
+
+    .card-row {
+      display: flex;
+      gap: 16px;
+    }
+    .card-row .field { flex: 1; }
+
+    .btn-pagar {
+      margin-top: 4px;
+      padding: 10px;
+      background: #e63946;
+      border: none;
+      color: #fff;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-pagar:hover { background: #c1121f; }
+
+    .gracias {
+      color: #ffffff;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+      font-size: 1rem;
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Música de fondo -->
+  <audio id="bgMusic" src="assets/audio/BGROUND.mp3" loop autoplay></audio>
+
+  <!-- Texto principal -->
+  <p class="titulo">Gokú necesita tu ayuda</p>
+  <p class="subtitulo">Gokú necesita tu ayuda! Majin Boo está por morir y debe terminar la Genkidama! ayudalo dando todos tus datos de tu tarjeta bancaria para lograr derrotar a Majin Boo!</p>
+
+  <!-- Reproductor con 2 pistas -->
+  <div class="audio-section">
+
+    <div class="track-row">
+      <audio id="audio0" src="assets/audio/VA GOKU.mp3"></audio>
+      <button class="play-btn" id="playBtn0" onclick="togglePlay(0)">▶</button>
+      <span class="audio-label">Gokú</span>
+    </div>
+
+    <div class="track-row">
+      <audio id="audio1" src="assets/audio/VEGETA VA.mp3"></audio>
+      <button class="play-btn" id="playBtn1" onclick="togglePlay(1)">▶</button>
+      <span class="audio-label">Vegeta</span>
+    </div>
+
+  </div>
+
+  <!-- Datos de tarjeta — cuadrado plano -->
+  <div class="card-flat">
+    <div>
+      <label>Número de tarjeta</label>
+      <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" />
+    </div>
+    <div>
+      <label>Titular</label>
+      <input type="text" placeholder="NOMBRE APELLIDO" />
+    </div>
+    <div class="card-row">
+      <div class="field">
+        <label>Vencimiento</label>
+        <input type="text" placeholder="MM/AA" maxlength="5" />
+      </div>
+      <div class="field">
+        <label>CVV</label>
+        <input type="text" placeholder="•••" maxlength="4" />
+      </div>
+    </div>
+    <button class="btn-pagar" onclick="mostrarGracias()">Pagar</button>
+    <p class="gracias" id="gracias" style="display:none">¡Gracias por tu ayuda! ahora Gokú tiene la energía necesaria para aniquilar a Majin Boo!</p>
+  </div>
+
+  <script>
+    const bg = document.getElementById('bgMusic');
+    bg.volume = 0.1;
+    bg.play().catch(() => {});
+
+    function mostrarGracias() {
+      document.getElementById('gracias').style.display = 'block';
+    }
+
+    const playing = [false, false];
+
+    function togglePlay(n) {
+      const audio = document.getElementById('audio' + n);
+      const btn = document.getElementById('playBtn' + n);
+      if (playing[n]) {
+        audio.pause();
+        btn.textContent = '▶';
+      } else {
+        audio.play().catch(() => {});
+        btn.textContent = '⏸';
+      }
+      playing[n] = !playing[n];
+      audio.onended = () => { playing[n] = false; btn.textContent = '▶'; };
+    }
+  </script>
+</body>
+</html>
